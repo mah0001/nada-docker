@@ -1,35 +1,33 @@
-FROM php:8.2-apache
-
+FROM php:8.4-apache
 LABEL MAINTAINER Mehmood Asghar
 
+# Copy configuration files
 COPY php.ini /usr/local/etc/php/
 COPY vhost.conf /etc/apache2/sites-available/000-default.conf
 
-RUN apt-get update 
+# Update package list
+RUN apt-get update
 
-#RUN ls -l \
-#    && ls -l /var/www/html
+# Install required system packages for PHP extensions
+RUN apt-get install -y \
+    libxslt-dev \
+    libpng-dev \
+    libzip-dev \
+    zip \
+    unzip
 
+# Install PHP extensions
+RUN docker-php-ext-install \
+    mysqli \
+    gd \
+    xsl \
+    zip
+
+# Set up Apache and permissions
 RUN chown -R www-data:www-data /var/www/html/ \
     && a2enmod rewrite
 
+# Configure PEAR
 RUN pear config-set php_ini /usr/local/etc/php/php.ini
-
-##for xsl extension for php
-RUN apt install -y libxslt-dev
-
-##for gd ext
-RUN apt-get update -y && apt-get install -y libpng-dev
-
-RUN docker-php-ext-install mysqli gd
-#mbstring gd 
-#pdo pdo_mysql
-
-#install mysql client and nano
-#RUN apt-get update && apt-get install -y mariadb-client && apt-get install -y nano
-
-#RUN php -v && php -m && ls -l /var/www/html/
-
-RUN service apache2 restart
 
 EXPOSE 80 3306
